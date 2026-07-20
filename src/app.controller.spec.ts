@@ -16,7 +16,7 @@ describe('AppController', () => {
 
   describe('getHealth', () => {
     it('should return with status OK', () => {
-      const expectedResponse = { "status": "OK" };
+      const expectedResponse = { status: 'OK' };
 
       expect(appController.getHealth()).toEqual(expectedResponse);
     });

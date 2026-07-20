@@ -17,13 +17,17 @@ describe('AppController (e2e)', () => {
   });
 
   it('/ (GET)', () => {
+    return request(app.getHttpServer()).get('/').expect(404);
+  });
+
+  it('should be rate limited', () => {
     return request(app.getHttpServer())
-      .get('/')
-      .expect(404);
+      .get('/health')
+      .expect('X-RateLimit-Limit-day', '100');
   });
 
   it('/health (GET)', () => {
-    const expectedBody = { "status": "OK" };
+    const expectedBody = { status: 'OK' };
 
     return request(app.getHttpServer())
       .get('/health')

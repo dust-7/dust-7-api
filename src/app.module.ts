@@ -1,10 +1,43 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
 @Module({
-  imports: [],
+  imports: [
+    ThrottlerModule.forRoot({
+      throttlers: [
+        {
+          name: 'seconds',
+          ttl: 1000 * 10,
+          limit: 10,
+        },
+        {
+          name: 'minute',
+          ttl: 1000 * 60,
+          limit: 25,
+        },
+        {
+          name: 'hour',
+          ttl: 1000 * 60 * 60,
+          limit: 50,
+        },
+        {
+          name: 'day',
+          ttl: 1000 * 60 * 60 * 24,
+          limit: 100,
+        },
+      ],
+    }),
+  ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+    AppService,
+  ],
 })
 export class AppModule {}
