@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { CacheModule } from '@nestjs/cache-manager';
+import KeyvRedis from '@keyv/redis';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { AppController } from './app.controller';
@@ -7,6 +9,17 @@ import { AppService } from './app.service';
 
 @Module({
   imports: [
+    CacheModule.registerAsync({
+      inject: [ConfigService],
+      isGlobal: true,
+      useFactory: async (configService: ConfigService) => {
+        return {
+          stores: [
+            new KeyvRedis(configService.get<string>('REDIS_URL')),
+          ],
+        };
+      },
+    }),
     ConfigModule.forRoot({
       isGlobal: true,
     }),
