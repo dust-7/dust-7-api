@@ -23,7 +23,7 @@ export class FetchService {
   async json(url: string, options?: RequestInit) {
     const response = await this.fetcher(url, options);
 
-    return await response.json();
+    return await response.json() as unknown;
   }
 
   async text(url: string, options?: RequestInit) {

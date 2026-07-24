@@ -3,6 +3,6 @@ import { FetchService } from './fetch.service';
 
 @Module({
   providers: [FetchService],
-  exports: [FetchService]
+  exports: [FetchService],
 })
 export class FetchModule {}
