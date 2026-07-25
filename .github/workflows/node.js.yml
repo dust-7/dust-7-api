@@ -21,10 +21,6 @@ jobs:
       with:
         node-version: 24
         package-manager-cache: false
-      env:
-        DATAMALL_KEY: ${{ secrets.DATAMALL_KEY }}
-        REDIS_URL: ${{ secrets.REDIS_URL }}
-        URL_TRAFFIC_IMAGES: ${{ secrets.URL_TRAFFIC_IMAGES }}
     - run: npm ci
     - run: npm run build
     - run: npm test
