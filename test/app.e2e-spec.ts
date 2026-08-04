@@ -73,16 +73,28 @@ describe('AppController (e2e)', () => {
               "ImageLink": "https://www.example.com/image2.jpg"
             },
             {
-              "CameraID": "4703",
+              "CameraID": "2704",
               "Latitude": 1.0,
               "Longitude": 100.0,
               "ImageLink": "https://www.example.com/image3.jpg"
             },
             {
-              "CameraID": "9999",
+              "CameraID": "4703",
               "Latitude": 1.0,
               "Longitude": 100.0,
               "ImageLink": "https://www.example.com/image4.jpg"
+            },
+            {
+              "CameraID": "4712",
+              "Latitude": 1.0,
+              "Longitude": 100.0,
+              "ImageLink": "https://www.example.com/image5.jpg"
+            },
+            {
+              "CameraID": "4713",
+              "Latitude": 1.0,
+              "Longitude": 100.0,
+              "ImageLink": "https://www.example.com/image6.jpg"
             },
           ]
         }));
@@ -95,10 +107,11 @@ describe('AppController (e2e)', () => {
       throw new Error(`Unexpected fetch for ${url}`);
     }));
 
-    const expectedBody = [
-      exampleBase64image,
-      exampleBase64image,
-    ];
+    const expectedBody = {
+      '1': exampleBase64image,
+      '2': exampleBase64image,
+      '3': exampleBase64image,
+    };
 
     return request(app.getHttpServer())
       .get('/checkpoint/woodlands')
