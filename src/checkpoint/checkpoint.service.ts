@@ -13,19 +13,23 @@ export interface TrafficImagesData {
   }[];
 }
 
+export interface CheckpointImages {
+  [key: string]: string;
+};
+
 @Injectable()
 export class CheckpointService {
   constructor(
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
     private configService: ConfigService,
     private fetchService: FetchService,
-  ) {}
+  ) { }
 
   private readonly logger = new Logger(CheckpointService.name);
 
-  async get(location: 'woodlands' | 'tuas'): Promise<string[]> {
+  async get(location: 'woodlands' | 'tuas'): Promise<CheckpointImages> {
     try {
-      let cachedImages = await this.cacheManager.get<string[]>(`checkpoint_${location}`);
+      let cachedImages = await this.cacheManager.get<CheckpointImages>(`checkpoint_${location}`);
 
       if (cachedImages) return cachedImages;
 
@@ -43,7 +47,7 @@ export class CheckpointService {
           isCaching = await this.cacheManager.get<boolean>('checkpoint_is-caching');
         } while (isCaching && attempts < 5); // wait max 2 sec
 
-        cachedImages = await this.cacheManager.get<string[]>(`checkpoint_${location}`);
+        cachedImages = await this.cacheManager.get<CheckpointImages>(`checkpoint_${location}`);
 
         if (cachedImages) return cachedImages;
         else {
@@ -52,7 +56,7 @@ export class CheckpointService {
       } else {
         // trigger caching
 
-        const cache = await this.cacheTrafficImages();
+        const cache = await this.cacheCheckpointImages();
 
         return cache[location];
       }
@@ -64,44 +68,39 @@ export class CheckpointService {
     }
   }
 
-  private async cacheTrafficImages() {
+  private async cacheCheckpointImages() {
     await this.cacheManager.set<boolean>('checkpoint_is-caching', true, 1000 * 2);
 
-    const imagesMap: {
-      [key: string]: {
-        location: string;
-        index: number;
-      };
-    } = {
+    const imagesMap = {
       '2701': {
         location: 'woodlands',
-        index: 0,
+        id: '1',
       },
       '2702': {
         location: 'woodlands',
-        index: 1,
+        id: '2',
       },
       '2704': {
         location: 'woodlands',
-        index: 2,
+        id: '3',
       },
       '4703': {
         location: 'tuas',
-        index: 0,
+        id: '1',
       },
       '4712': {
         location: 'tuas',
-        index: 1,
+        id: '2',
       },
       '4713': {
         location: 'tuas',
-        index: 2,
+        id: '3',
       },
     };
 
     const cache = {
-      woodlands: [] as string[],
-      tuas: [] as string[],
+      woodlands: {} as CheckpointImages,
+      tuas: {} as CheckpointImages,
     };
 
     const url = this.configService.get<string>('URL_TRAFFIC_IMAGES') ?? '/Traffic-Images';
@@ -119,11 +118,15 @@ export class CheckpointService {
       const buffer = Buffer.from(arrayBuffer);
       const base64String = buffer.toString('base64');
 
-      cache[imageMap.location][imageMap.index] = base64String;
+      cache[imageMap.location][imageMap.id] = base64String;
     }));
 
+    Object.values(imagesMap).forEach(imageMap => {
+      if (!cache[imageMap.location][imageMap.id]) throw new Error(`Missing image ${imageMap.id} for ${imageMap.location}!`);
+    });
+
     await Promise.all(Object.keys(cache).map(async location => {
-      await this.cacheManager.set<string[]>(`checkpoint_${location}`, cache[location], 1000 * 60 * 5);
+      await this.cacheManager.set<CheckpointImages>(`checkpoint_${location}`, cache[location], 1000 * 60 * 5);
     }));
 
     await this.cacheManager.del('checkpoint_is-caching');
