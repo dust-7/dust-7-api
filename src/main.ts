@@ -6,7 +6,8 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.enableCors({
     origin: [
-      'https://dust-7.github.io/',
+      'https://dust-7.github.io',
+      'http://localhost:4173',
       'http://localhost:5173',
     ]
   });
