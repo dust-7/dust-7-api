@@ -1,4 +1,7 @@
 # dust-7-api
+
+This is the API backend for [dust-7.github.io](https://dust-7.github.io/).
+
 ### Local setup
 1. Clone repo with `git clone https://github.com/dust-7/dust-7-api.git`.
 2. Install NPM packages with `npm i`.
